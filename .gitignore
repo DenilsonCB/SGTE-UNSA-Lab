@@ -1,0 +1,38 @@
+# Archivos de compilacion y CMake
+build/
+**/build/
+cmake-build-*/
+CMakeUserPresets.json
+.qtc_clangd/
+.qtcreator/
+*.user
+*.qmake.stash
+Makefile*
+
+# Binarios y objetos
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.so
+*.pdb
+*.ilk
+
+# Python y analisis
+__pycache__/
+*.pyc
+.venv/
+
+# Entorno y editor
+.vscode/
+.idea/
+*.swp
+*.tmp
+
+# Datos de ejecucion y salidas temporales (preservar CSVs experimentales)
+*.csv
+reporte_auditoria.txt
+!teo/lab10/datos/*.csv
+!teo/lab11/experimentos/datos/*.csv
