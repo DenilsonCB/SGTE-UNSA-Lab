@@ -1,0 +1,31 @@
+@startuml
+skinparam monochrome true
+
+package "Vista (Qt6::Widgets)" {
+  class MainWindow {
+    - controlador_ : ControladorTramites*
+    + refrescarTabla()
+  }
+}
+
+package "Controlador (Qt6::Core)" {
+  class ControladorTramites {
+    - repositorio_ : RepositorioTramites
+    + registrarTramite(...) : bool
+    + buscar(texto) : vector<shared_ptr<const Tramite>>
+    + tramitesActualizados()
+    + errorOcurrido(mensaje)
+  }
+}
+
+package "Modelo (C++20 STL)" {
+  class RepositorioTramites
+  class TramiteFactory
+  abstract class Tramite
+}
+
+MainWindow --> ControladorTramites : invoca slots / conecta senales
+ControladorTramites *-- RepositorioTramites
+ControladorTramites ..> TramiteFactory : delega creacion
+RepositorioTramites o-- Tramite
+@enduml
