@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+
+abstract class Tramite {
+  # codigo_ : string
+  # dniEstudiante_ : string
+  # nombreEstudiante_ : string
+  # estado_ : string
+  # tasaBase_ : double
+  + obtenerTipo() : string
+  + calcularCosto() : double
+  + serializarCSV() : string
+}
+
+class TramiteMatricula {
+  + obtenerTipo() : string
+  + calcularCosto() : double
+}
+
+class TramiteCartaPracticas {
+  + obtenerTipo() : string
+  + calcularCosto() : double
+}
+
+class TramiteGradoBachiller {
+  + obtenerTipo() : string
+  + calcularCosto() : double
+}
+
+class TramiteFactory {
+  + {static} crearTramite(tipo, codigo, dni, nombre, estado) : shared_ptr<Tramite>
+}
+
+class RepositorioTramites {
+  - elementos_ : vector<shared_ptr<Tramite>>
+  + agregar(item) : void
+  + buscar(texto) : vector<shared_ptr<Tramite>>
+  + guardarEnCSV(ruta) : void
+  + cargarDesdeCSV(ruta) : void
+}
+
+Tramite <|-- TramiteMatricula
+Tramite <|-- TramiteCartaPracticas
+Tramite <|-- TramiteGradoBachiller
+TramiteFactory ..> Tramite : crea
+RepositorioTramites o-- Tramite
+@enduml
