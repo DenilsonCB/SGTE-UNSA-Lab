@@ -1,0 +1,79 @@
+@startuml
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+
+class ConfiguracionUNSA <<Singleton>> {
+  - semestreActivo_ : string
+  - rutaArchivoPorDefecto_ : string
+  + {static} instancia() : ConfiguracionUNSA&
+  + getSemestreActivo() : string
+  + getRutaArchivo() : string
+}
+
+interface IEstrategiaTasa <<Strategy>> {
+  + calcularMonto(tasaBase : double) : double
+  + obtenerNombreModalidad() : string
+}
+
+class EstrategiaTasaRegular
+class EstrategiaTasaBeca
+class EstrategiaTasaExonerado
+
+abstract class Tramite {
+  # codigo_ : string
+  # dniEstudiante_ : string
+  # nombreEstudiante_ : string
+  # estado_ : string
+  # tasaBase_ : double
+  # estrategiaTasa_ : shared_ptr<IEstrategiaTasa>
+  + obtenerTipo() : string
+  + calcularCostoFinal() : double
+  + obtenerPrioridad() : int
+  + esUrgente() : bool
+  + operator<(otro : Tramite) : bool
+  + operator==(otro : Tramite) : bool
+}
+
+class TramiteMatricula
+class TramiteCartaPracticas
+class TramiteGradoBachiller
+
+class TramiteUrgenteDecorator <<Decorator>> {
+  - tramiteEnvuelto_ : shared_ptr<Tramite>
+  - {static} RECARGO_URGENCIA : double = 20.0
+  + obtenerTipo() : string
+  + calcularCostoFinal() : double
+  + obtenerPrioridad() : int
+}
+
+class TramiteFactory <<Factory Method>> {
+  + {static} crearEstrategia(modalidad) : shared_ptr<IEstrategiaTasa>
+  + {static} crearTramite(...) : shared_ptr<Tramite>
+}
+
+class "Repositorio<T>" as Repositorio {
+  - elementos_ : vector<shared_ptr<T>>
+  + agregar(item) : void
+  + eliminarPorCodigo(codigo) : bool
+  + buscarPorCodigo(codigo) : shared_ptr<T>
+  + filtrar(pred) : vector<shared_ptr<T>>
+  + contarSegun(pred) : int
+  + calcularMontoTotal() : double
+  + ordenarPorPrioridad() : void
+  + guardarEnCSV(ruta) : void
+}
+
+IEstrategiaTasa <|.. EstrategiaTasaRegular
+IEstrategiaTasa <|.. EstrategiaTasaBeca
+IEstrategiaTasa <|.. EstrategiaTasaExonerado
+
+Tramite <|-- TramiteMatricula
+Tramite <|-- TramiteCartaPracticas
+Tramite <|-- TramiteGradoBachiller
+Tramite <|-- TramiteUrgenteDecorator
+TramiteUrgenteDecorator o-- Tramite : envuelve
+Tramite o-- IEstrategiaTasa : delega tasa
+TramiteFactory ..> Tramite : crea
+TramiteFactory ..> IEstrategiaTasa : instancia
+Repositorio o-- Tramite
+@enduml
