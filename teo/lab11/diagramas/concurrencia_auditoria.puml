@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+
+actor Usuario
+participant MainWindow
+participant ControladorTramites
+participant HiloProcesador
+participant AuditoriaConcurrente
+
+Usuario -> MainWindow : Clic en "Ejecutar Auditoria"
+MainWindow -> ControladorTramites : crearSnapshotAuditoria()
+ControladorTramites --> MainWindow : vector<shared_ptr<Tramite>> (snapshot)
+MainWindow -> HiloProcesador : new HiloProcesador(snapshot, "reporte_auditoria.txt")
+MainWindow -> HiloProcesador : start()
+activate HiloProcesador
+
+loop Por cada expediente (con isInterruptionRequested())
+  HiloProcesador -> HiloProcesador : EvaluadorPrioridadFunctor(t)
+  HiloProcesador --> MainWindow : progresoActualizado(porcentaje, detalle)
+end
+
+HiloProcesador --> MainWindow : procesamientoFinalizado(resumen)
+deactivate HiloProcesador
+
+== Benchmark por particionado paralelo ==
+Main -> AuditoriaConcurrente : auditarLote(lote, numHilos)
+AuditoriaConcurrente -> AuditoriaConcurrente : dividir en rangos disjuntos [inicio, fin)
+par Hilos trabajadores std::thread
+  AuditoriaConcurrente -> AuditoriaConcurrente : acumulador local sin mutex
+end
+AuditoriaConcurrente --> Main : ResultadoAuditoria reducido
+@enduml
